@@ -1,0 +1,266 @@
+{
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    background: #f3f5f8;
+}
+
+.sidebar {
+    width: 250px;
+    background: #071525;
+    color: white;
+    padding: 35px 20px;
+    display: flex;
+    flex-direction: column;
+}
+
+.logo {
+    color: #c5a15b;
+    font-size: 28px;
+    font-weight: bold;
+    letter-spacing: 3px;
+    text-align: center;
+}
+
+.subtitle {
+    color: #aaa;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-align: center;
+    margin: 12px 0 45px;
+}
+
+nav {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+nav a, .logout {
+    color: #ddd;
+    text-decoration: none;
+    padding: 14px;
+    border-radius: 7px;
+    transition: 0.3s;
+}
+
+nav a, nav a.active {
+    background: #c5a15b;
+    color: #071525;
+}
+
+.logout {
+    margin-top: auto;
+    border: 1px solid #555;
+    text-align: center;
+}
+
+.content {
+    flex: 1;
+    min-width: 0;
+    padding: 40px;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 35px;
+    gap: 15px;
+}
+
+header h1 {
+    color: #142d45;
+    font-size: 30px;
+}
+
+header p {
+    color: #777;
+    margin-top: 8px;
+}
+
+.user {
+    background: white;
+    padding: 12px 20px;
+    border-radius: 8px;
+    color: #142d45;
+    font-weight: bold;
+    border: 1px solid #ddd;
+}
+
+.toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 22px;
+    gap: 15px;
+}
+
+.toolbar h2 {
+    color: #142d45;
+    margin-bottom: 7px;
+}
+
+.toolbar p {
+    color: #888;
+    font-size: 14px;
+}
+
+.btn-new {
+    background: #142d45;
+    color: white;
+    padding: 13px 20px;
+    border-radius: 7px;
+    text-decoration: none;
+    font-weight: bold;
+    transition: 0.3s;
+}
+
+.btn-new {
+    background: #c5a15b;
+    color: #071525;
+}
+
+.filters {
+    display: flex;
+    gap: 12px;
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    margin-bottom: 22px;
+    border: 1px solid #eee;
+}
+
+.filters input,
+.filters select {
+    flex: 1;
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 7px;
+    outline: none;
+}
+
+.filters input,
+.filters select {
+    border-color: #c5a15b;
+}
+
+.filters button {
+    padding: 12px 22px;
+    border: none;
+    border-radius: 7px;
+    background: #142d45;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.filters button {
+    background: #c5a15b;
+    color: #071525;
+}
+
+.table-container {
+    background: white;
+    border-radius: 10px;
+    padding: 20px;
+    overflow-x: auto;
+    border: 1px solid #eee;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 750px;
+}
+
+thead {
+    background: #142d45;
+    color: white;
+}
+
+th, td {
+    padding: 16px 12px;
+    text-align: left;
+    font-size: 13px;
+    border-bottom: 1px solid #eee;
+}
+
+tbody tr {
+    background: #f8f9fb;
+}
+
+td a {
+    color: #142d45;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+td a {
+    color: #c5a15b;
+}
+
+.status {
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.confirmed {
+    background: #d8f3df;
+    color: #237a3b;
+}
+
+.pending {
+    background: #fff0c2;
+    color: #927000;
+}
+
+.cancelled {
+    background: #fbdada;
+    color: #a52a2a;
+}
+
+footer {
+    text-align: center;
+    color: #999;
+    font-size: 12px;
+    margin-top: 35px;
+}
+
+@media (max-width: 750px) {
+    body {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+    }
+
+    .logout {
+        margin-top: 20px;
+    }
+
+    .content {
+        padding: 20px;
+    }
+
+    .toolbar,
+    .filters {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    header {
+        flex-wrap: wrap;
+    }
+
+}

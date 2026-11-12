@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hotel Mirador | Nueva reserva</title>
+    <link rel="stylesheet" href="/css/reserva.css">
+</head>
+<body>
+
+<aside class="sidebar">
+    <div class="logo">HOTEL<br>MIRADOR</div>
+    <p class="subtitle">SISTEMA DE RESERVAS</p>
+
+    <nav>
+        <a href="/inicio">Panel principal</a>
+        <a href="/reservas" class="active">Reservas</a>
+        <a href="/huespedes">Huéspedes</a>
+        <a href="/habitaciones">Habitaciones</a>
+        <a href="/reportes">Reportes</a>
+    </nav>
+
+    <a href="/" class="logout">Cerrar sesión</a>
+
+</aside>
+
+<main class="content">
+
+    <header>
+        <div>
+            <h1>Nueva reserva</h1>
+            <p>Registro de una nueva reservación en Hotel Mirador.</p>
+        </div>
+        <div class="user">Administrador</div>
+    </header>
+
+    <section class="form-container">
+
+        <div class="form-title">
+            <h2>Información de la reserva</h2>
+            <p>Complete los datos solicitados para registrar la reserva.</p>
+        </div>
+
+        <form>
+
+            <div class="form-grid">
+
+                <div class="input-group">
+                    <label for="huesped">Nombre del huésped</label>
+                    <input type="text" id="huesped" name="huesped"
+                           placeholder="Ingrese el nombre del huésped" required>
+                </div>
+
+                <div class="input-group">
+                    <label for="identificacion">Identificación</label>
+                    <input type="text" id="identificacion" name="identificacion"
+                           placeholder="Número de identificación">
+                </div>
+
+                <div class="input-group">
+                    <label for="habitacion">Habitación</label>
+                    <select id="habitacion" name="habitacion" required>
+                        <option value="">Seleccione una habitación</option>
+                        <option value="101">Habitación 101</option>
+                        <option value="102">Habitación 102</option>
+                        <option value="103">Habitación 103</option>
+                        <option value="104">Habitación 104</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label for="estado">Estado de la reserva</label>
+                    <select id="estado" name="estado">
+                        <option value="">Seleccione un estado</option>
+                        <option value="PENDIENTE">Pendiente</option>
+                        <option value="CONFIRMADA">Confirmada</option>
+                        <option value="CANCELADA">Cancelada</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label for="entrada">Fecha de entrada</label>
+                    <input type="date" id="entrada" name="entrada" required>
+                </div>
+
+                <div class="input-group">
+                    <label for="salida">Fecha de salida</label>
+                    <input type="date" id="salida" name="salida" required>
+                </div>
+
+                <div class="input-group full">
+                    <label for="observaciones">Observaciones</label>
+                    <textarea id="observaciones" name="observaciones"
+                              placeholder="Agregue información adicional..."></textarea>
+                </div>
+
+            </div>
+
+            <div class="buttons">
+                <a href="/inicio" class="btn-cancel">Cancelar</a>
+                <button type="button" class="btn-save">Guardar reserva</button>
+            </div>
+
+        </form>
+
+    </section>
+
+    <footer>© 2026 Hotel Mirador | Sistema de Reservas</footer>
+
+</main>
+
+</body>
+</html>

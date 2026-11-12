@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hotel Mirador | Reservas</title>
+    <link rel="stylesheet" href="/css/reservas.css">
+</head>
+<body>
+
+<aside class="sidebar">
+    <div class="logo">HOTEL<br>MIRADOR</div>
+    <p class="subtitle">SISTEMA DE RESERVAS</p>
+
+    <nav>
+        <a href="/inicio">Panel principal</a>
+        <a href="/reservas" class="active">Reservas</a>
+        <a href="/huespedes">Huéspedes</a>
+        <a href="/habitaciones">Habitaciones</a>
+        <a href="/reportes">Reportes</a>
+    </nav>
+
+    <a href="/" class="logout">Cerrar sesión</a>
+
+</aside>
+
+<main class="content">
+
+    <header>
+        <div>
+            <h1>Consulta de reservas</h1>
+            <p>Consulte y administre las reservaciones del hotel.</p>
+        </div>
+        <div class="user">Administrador</div>
+    </header>
+
+    <section class="toolbar">
+        <div>
+            <h2>Listado de reservas</h2>
+            <p>Resumen de las reservaciones registradas.</p>
+        </div>
+        <a href="/reserva" class="btn-new">+ Nueva reserva</a>
+    </section>
+
+    <section class="filters">
+        <input type="text" placeholder="Buscar por huésped o habitación">
+
+        <select>
+            <option value="">Todos los estados</option>
+            <option>Pendiente</option>
+            <option>Confirmada</option>
+            <option>Cancelada</option>
+        </select>
+
+        <button type="button">Buscar</button>
+    </section>
+
+    <section class="table-container">
+        <table>
+            <thead>
+            <tr>
+                <th>N.º</th>
+                <th>Huésped</th>
+                <th>Habitación</th>
+                <th>Entrada</th>
+                <th>Salida</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+            </tr>
+            </thead>
+
+            <tbody>
+            <tr>
+                <td>001</td>
+                <td>Juan Rodríguez</td>
+                <td>101</td>
+                <td>15/11/2026</td>
+                <td>18/11/2026</td>
+                <td><span class="status confirmed">Confirmada</span></td>
+                <td><a href="/reserva/editar">Editar</a></td>
+            </tr>
+
+            <tr>
+                <td>002</td>
+                <td>María Fernández</td>
+                <td>102</td>
+                <td>20/11/2026</td>
+                <td>23/11/2026</td>
+                <td><span class="status pending">Pendiente</span></td>
+                <td><a href="/reserva/editar">Editar</a></td>
+            </tr>
+
+            <tr>
+                <td>003</td>
+                <td>Carlos Méndez</td>
+                <td>103</td>
+                <td>25/11/2026</td>
+                <td>28/11/2026</td>
+                <td><span class="status cancelled">Cancelada</span></td>
+                <td><a href="/reserva/editar">Editar</a></td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <footer>© 2026 Hotel Mirador | Sistema de Reservas</footer>
+
+</main>
+
+</body>
+</html>

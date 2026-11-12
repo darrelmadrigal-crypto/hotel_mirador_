@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reportes | Hotel Mirador</title>
+    <link rel="stylesheet" th:href="@{/css/reportes.css}">
+</head>
+<body>
+
+<div class="contenedor">
+    <header>
+        <h1>Hotel Mirador</h1>
+        <p>Reportes y resumen general</p>
+        <a href="/inicio">← Volver al panel principal</a>
+    </header>
+
+    <main>
+        <h2>Resumen de reservas</h2>
+        <p class="descripcion">Vista general de la información del hotel.</p>
+
+        <section class="tarjetas">
+            <article class="tarjeta">
+                <h3>Reservas totales</h3>
+                <p class="numero">48</p>
+                <span>Registros de ejemplo</span>
+            </article>
+
+            <article class="tarjeta">
+                <h3>Confirmadas</h3>
+                <p class="numero">32</p>
+                <span>Reservas confirmadas</span>
+            </article>
+
+            <article class="tarjeta">
+                <h3>Pendientes</h3>
+                <p class="numero">11</p>
+                <span>Reservas por confirmar</span>
+            </article>
+
+            <article class="tarjeta">
+                <h3>Canceladas</h3>
+                <p class="numero">5</p>
+                <span>Reservas canceladas</span>
+            </article>
+        </section>
+
+        <section class="resumen">
+            <h2>Información del reporte</h2>
+            <p><strong>Período:</strong> Noviembre de 2026</p>
+            <p><strong>Área:</strong> Gestión de reservas</p>
+            <p><strong>Estado:</strong> Prototipo de presentación</p>
+            <p><strong>Objetivo:</strong> Facilitar la consulta y revisión de las reservas registradas.</p>
+        </section>
+    </main>
+</div>
+
+</body>
+</html>
