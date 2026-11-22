@@ -1,113 +1,189 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hotel Mirador | Nueva reserva</title>
-    <link rel="stylesheet" href="/css/reserva.css">
+    <title>Hotel Mirador | Reservas</title>
+    <link rel="stylesheet" th:href="@{/css/inicio.css}">
+    <style>
+        .form-card { background: #fff; padding: 24px; border-radius: 12px; border: 1px solid #e2e8f0; margin-bottom: 24px; }
+        .form-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 16px; }
+        .form-group { display: flex; flex-direction: column; gap: 5px; }
+        .form-group label { font-size: 12px; font-weight: 600; color: #64748b; }
+        .form-grid input, .form-grid select { padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; background: #fff; }
+        .btn-gold { background: #c69c53; color: #0b192c; border: none; padding: 10px 20px; border-radius: 8px; font-weight: bold; cursor: pointer; }
+        .btn-gold:hover { background: #b38940; }
+        .btn-edit { color: #0b192c; background: #e2e8f0; padding: 5px 10px; border-radius: 6px; text-decoration: none; font-size: 12px; font-weight: 600; }
+        .btn-del { color: #991b1b; background: #fee2e2; padding: 5px 10px; border-radius: 6px; text-decoration: none; font-size: 12px; font-weight: 600; margin-left: 6px; }
+        .cancel-status { background-color: #fee2e2; color: #991b1b; }
+        .toggle-btn { background: none; border: none; color: #b38940; font-size: 12px; font-weight: 700; cursor: pointer; text-decoration: underline; }
+        .nuevo-huesped-box { display: none; background: #f8fafc; border: 1px dashed #c69c53; padding: 16px; border-radius: 10px; margin-bottom: 16px; }
+        .nuevo-huesped-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 10px; }
+        .nuevo-huesped-grid input { padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px; background: #fff; }
+    </style>
 </head>
 <body>
 
 <aside class="sidebar">
-    <div class="logo">HOTEL<br>MIRADOR</div>
-    <p class="subtitle">SISTEMA DE RESERVAS</p>
-
-    <nav>
-        <a href="/inicio">Panel principal</a>
-        <a href="/reservas" class="active">Reservas</a>
-        <a href="/huespedes">Huéspedes</a>
-        <a href="/habitaciones">Habitaciones</a>
-        <a href="/reportes">Reportes</a>
-    </nav>
-
+    <div class="sidebar-top">
+        <div class="logo">HOTEL<br>MIRADOR</div>
+        <p class="subtitle">SISTEMA DE RESERVAS</p>
+        <nav>
+            <a href="/inicio">Panel principal</a>
+            <a href="/reservas">Reservas</a>
+            <a href="/huespedes">Huéspedes</a>
+            <a href="/habitaciones" class="active">Habitaciones</a>
+            <a href="/empleados">Empleados</a>
+            <a href="/reportes">Reportes</a>
+            <a href="/soporte">Soporte</a>
+        </nav>
+    </div>
     <a href="/" class="logout">Cerrar sesión</a>
-
 </aside>
 
 <main class="content">
-
     <header>
         <div>
-            <h1>Nueva reserva</h1>
-            <p>Registro de una nueva reservación en Hotel Mirador.</p>
+            <h1>Gestión de Reservas</h1>
+            <p>Registre nuevas reservaciones, modifique estados o cancele estadías.</p>
         </div>
         <div class="user">Administrador</div>
     </header>
 
-    <section class="form-container">
+    <section class="form-card">
+        <h3 style="margin-bottom: 14px; color: #0b192c;">Nueva Reservación</h3>
 
-        <div class="form-title">
-            <h2>Información de la reserva</h2>
-            <p>Complete los datos solicitados para registrar la reserva.</p>
-        </div>
-
-        <form>
-
+        <form th:action="@{/reservas/guardar}" th:object="${reserva}" method="post">
             <div class="form-grid">
-
-                <div class="input-group">
-                    <label for="huesped">Nombre del huésped</label>
-                    <input type="text" id="huesped" name="huesped"
-                           placeholder="Ingrese el nombre del huésped" required>
-                </div>
-
-                <div class="input-group">
-                    <label for="identificacion">Identificación</label>
-                    <input type="text" id="identificacion" name="identificacion"
-                           placeholder="Número de identificación">
-                </div>
-
-                <div class="input-group">
-                    <label for="habitacion">Habitación</label>
-                    <select id="habitacion" name="habitacion" required>
-                        <option value="">Seleccione una habitación</option>
-                        <option value="101">Habitación 101</option>
-                        <option value="102">Habitación 102</option>
-                        <option value="103">Habitación 103</option>
-                        <option value="104">Habitación 104</option>
+                <div class="form-group">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <label>Huésped</label>
+                        <button type="button" id="btnToggleHuesped" class="toggle-btn" onclick="alternarNuevoHuesped()">
+                            + Nuevo huésped
+                        </button>
+                    </div>
+                    <select id="selectHuesped" th:field="*{huesped.idHuesped}" required>
+                        <option value="">-- Seleccione huésped --</option>
+                        <option th:each="h : ${huespedes}" th:value="${h.idHuesped}"
+                                th:text="${h.nombre + ' (' + h.identificacion + ')'}"></option>
                     </select>
                 </div>
 
-                <div class="input-group">
-                    <label for="estado">Estado de la reserva</label>
-                    <select id="estado" name="estado">
-                        <option value="">Seleccione un estado</option>
-                        <option value="PENDIENTE">Pendiente</option>
-                        <option value="CONFIRMADA">Confirmada</option>
-                        <option value="CANCELADA">Cancelada</option>
+                <div class="form-group">
+                    <label>Habitación</label>
+                    <select th:field="*{habitacion.idHabitacion}" required>
+                        <option value="">-- Seleccione habitación --</option>
+                        <option th:each="hab : ${habitaciones}" th:value="${hab.idHabitacion}"
+                                th:text="${hab.codigo + ' - ' + hab.tipoHabitacion.nombre}"></option>
                     </select>
                 </div>
 
-                <div class="input-group">
-                    <label for="entrada">Fecha de entrada</label>
-                    <input type="date" id="entrada" name="entrada" required>
+                <div class="form-group">
+                    <label>Estado</label>
+                    <select th:field="*{estadoReserva.idEstado}" required>
+                        <option th:each="est : ${estados}" th:value="${est.idEstado}" th:text="${est.nombre}"></option>
+                    </select>
                 </div>
 
-                <div class="input-group">
-                    <label for="salida">Fecha de salida</label>
-                    <input type="date" id="salida" name="salida" required>
+                <div class="form-group">
+                    <label>Fecha de Entrada</label>
+                    <input type="date" th:field="*{fechaEntrada}" required />
                 </div>
 
-                <div class="input-group full">
-                    <label for="observaciones">Observaciones</label>
-                    <textarea id="observaciones" name="observaciones"
-                              placeholder="Agregue información adicional..."></textarea>
+                <div class="form-group">
+                    <label>Fecha de Salida</label>
+                    <input type="date" th:field="*{fechaSalida}" required />
                 </div>
 
+                <div class="form-group">
+                    <label>Observaciones</label>
+                    <input type="text" th:field="*{observaciones}" placeholder="Notas adicionales" />
+                </div>
             </div>
 
-            <div class="buttons">
-                <a href="/inicio" class="btn-cancel">Cancelar</a>
-                <button type="button" class="btn-save">Guardar reserva</button>
+            <!-- Campos desplegables para crear cliente nuevo al momento -->
+            <div id="boxNuevoHuesped" class="nuevo-huesped-box">
+                <strong style="font-size: 13px; color: #0b192c;">Datos del nuevo huésped (se guardará automáticamente):</strong>
+                <div class="nuevo-huesped-grid">
+                    <input type="text" id="nuevoIdentificacion" name="nuevoIdentificacion" placeholder="Identificación (ej. 1-2345-6789)" />
+                    <input type="text" id="nuevoNombre" name="nuevoNombre" placeholder="Nombre completo" />
+                    <input type="text" id="nuevoTelefono" name="nuevoTelefono" placeholder="Teléfono (opcional)" />
+                    <input type="email" id="nuevoCorreo" name="nuevoCorreo" placeholder="Correo (opcional)" />
+                </div>
             </div>
 
+            <button type="submit" class="btn-gold">Registrar Reserva</button>
         </form>
+    </section>
 
+    <section class="activity-panel">
+        <div class="panel-header">
+            <h3>Reservas Registradas</h3>
+        </div>
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Huésped</th>
+                <th>Habitación</th>
+                <th>Entrada</th>
+                <th>Salida</th>
+                <th>Estado</th>
+                <th>Observaciones</th>
+                <th>Acciones</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="r : ${reservas}">
+                <td th:text="${r.idReserva}">1</td>
+                <td th:text="${r.huesped.nombre}">Maria Gonzalez</td>
+                <td th:text="${r.habitacion.codigo}">H-101</td>
+                <td th:text="${r.fechaEntrada}">2026-12-02</td>
+                <td th:text="${r.fechaSalida}">2026-12-05</td>
+                <td>
+                        <span th:class="${r.estadoReserva.nombre == 'CONFIRMADA'} ? 'status active-status' : (${r.estadoReserva.nombre == 'CANCELADA'} ? 'status cancel-status' : 'status pending-status')"
+                              th:text="${r.estadoReserva.nombre}">CONFIRMADA</span>
+                </td>
+                <td th:text="${r.observaciones != null ? r.observaciones : '-'}">-</td>
+                <td>
+                    <a th:href="@{/reservas/editar/{id}(id=${r.idReserva})}" class="btn-edit">Editar</a>
+                    <a th:href="@{/reservas/eliminar/{id}(id=${r.idReserva})}" class="btn-del"
+                       onclick="return confirm('¿Seguro que deseas eliminar esta reserva?');">Eliminar</a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
     </section>
 
     <footer>© 2026 Hotel Mirador | Sistema de Reservas</footer>
-
 </main>
+
+<script>
+    function alternarNuevoHuesped() {
+        const box = document.getElementById('boxNuevoHuesped');
+        const select = document.getElementById('selectHuesped');
+        const btn = document.getElementById('btnToggleHuesped');
+        const inputId = document.getElementById('nuevoIdentificacion');
+        const inputNombre = document.getElementById('nuevoNombre');
+
+        if (box.style.display === 'none' || box.style.display === '') {
+            box.style.display = 'block';
+            select.disabled = true;
+            select.required = false;
+            inputId.required = true;
+            inputNombre.required = true;
+            btn.textContent = 'Usar huésped existente';
+        } else {
+            box.style.display = 'none';
+            select.disabled = false;
+            select.required = true;
+            inputId.required = false;
+            inputNombre.required = false;
+            inputId.value = '';
+            inputNombre.value = '';
+            btn.textContent = '+ Nuevo huésped';
+        }
+    }
+</script>
 
 </body>
 </html>

@@ -2,59 +2,96 @@
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Editar reserva | Hotel Mirador</title>
-    <link rel="stylesheet" th:href="@{/css/editar-reserva.css}">
+    <title>Hotel Mirador | Editar Reserva</title>
+    <link rel="stylesheet" th:href="@{/css/inicio.css}">
+    <style>
+        .form-card { background: #fff; padding: 28px; border-radius: 12px; border: 1px solid #e2e8f0; max-width: 800px; }
+        .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 20px; }
+        .form-group { display: flex; flex-direction: column; gap: 6px; }
+        .form-group label { font-size: 13px; font-weight: 600; color: #0b192c; }
+        .form-grid input, .form-grid select { padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; background: #fff; }
+        .btn-gold { background: #c69c53; color: #0b192c; border: none; padding: 10px 22px; border-radius: 8px; font-weight: bold; cursor: pointer; }
+        .btn-cancel { color: #0b192c; background: #e2e8f0; padding: 10px 18px; border-radius: 8px; text-decoration: none; font-size: 14px; font-weight: 600; margin-left: 10px; }
+    </style>
 </head>
 <body>
 
-<div class="contenedor">
+<aside class="sidebar">
+    <div class="sidebar-top">
+        <div class="logo">HOTEL<br>MIRADOR</div>
+        <p class="subtitle">SISTEMA DE RESERVAS</p>
+        <nav>
+            <a href="/inicio">Panel principal</a>
+            <a href="/reservas" class="active">Reservas</a>
+            <a href="/huespedes">Huéspedes</a>
+            <a href="/habitaciones">Habitaciones</a>
+            <a href="/empleados">Empleados</a>
+            <a href="/reportes">Reportes</a>
+            <a href="/soporte">Soporte</a>
+        </nav>
+    </div>
+    <a href="/" class="logout">Cerrar sesión</a>
+</aside>
+
+<main class="content">
     <header>
-        <h1>Hotel Mirador</h1>
-        <p>Edición de reserva</p>
+        <div>
+            <h1>Editar Reservación #<span th:text="${reserva.idReserva}">1</span></h1>
+            <p>Modifique las fechas, habitación o estado de la reserva.</p>
+        </div>
+        <div class="user">Administrador</div>
     </header>
 
-    <main class="formulario">
-        <h2>Modificar reserva</h2>
-        <p class="descripcion">Actualice la información de la reservación.</p>
+    <section class="form-card">
+        <form th:action="@{/reservas/guardar}" th:object="${reserva}" method="post">
+            <input type="hidden" th:field="*{idReserva}" />
 
-        <form>
-            <label>Nombre del huésped</label>
-            <input type="text" value="Carlos Rodríguez">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Huésped</label>
+                    <select th:field="*{huesped.idHuesped}" required>
+                        <option th:each="h : ${huespedes}" th:value="${h.idHuesped}" th:text="${h.nombre}"></option>
+                    </select>
+                </div>
 
-            <label>Identificación</label>
-            <input type="text" value="1-2345-6789">
+                <div class="form-group">
+                    <label>Habitación</label>
+                    <select th:field="*{habitacion.idHabitacion}" required>
+                        <option th:each="hab : ${habitaciones}" th:value="${hab.idHabitacion}"
+                                th:text="${hab.codigo + ' - ' + hab.tipoHabitacion.nombre}"></option>
+                    </select>
+                </div>
 
-            <label>Habitación</label>
-            <select>
-                <option>101</option>
-                <option>102</option>
-                <option>201</option>
-            </select>
+                <div class="form-group">
+                    <label>Fecha de Entrada</label>
+                    <input type="date" th:field="*{fechaEntrada}" required />
+                </div>
 
-            <label>Estado de reserva</label>
-            <select>
-                <option>Confirmada</option>
-                <option>Pendiente</option>
-                <option>Cancelada</option>
-            </select>
+                <div class="form-group">
+                    <label>Fecha de Salida</label>
+                    <input type="date" th:field="*{fechaSalida}" required />
+                </div>
 
-            <label>Fecha de entrada</label>
-            <input type="date" value="2026-12-10">
+                <div class="form-group">
+                    <label>Estado de Reserva</label>
+                    <select th:field="*{estadoReserva.idEstado}" required>
+                        <option th:each="est : ${estados}" th:value="${est.idEstado}" th:text="${est.nombre}"></option>
+                    </select>
+                </div>
 
-            <label>Fecha de salida</label>
-            <input type="date" value="2026-12-15">
-
-            <label>Observaciones</label>
-            <textarea>Reserva de ejemplo.</textarea>
-
-            <div class="botones">
-                <button type="button" class="guardar">Guardar cambios</button>
-                <a href="/reservas" class="cancelar">Cancelar</a>
+                <div class="form-group">
+                    <label>Observaciones</label>
+                    <input type="text" th:field="*{observaciones}" />
+                </div>
             </div>
+
+            <button type="submit" class="btn-gold">Guardar Cambios</button>
+            <a href="/reservas" class="btn-cancel">Cancelar</a>
         </form>
-    </main>
-</div>
+    </section>
+
+    <footer>© 2026 Hotel Mirador | Sistema de Reservas</footer>
+</main>
 
 </body>
 </html>

@@ -1,111 +1,172 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Hotel Mirador | Reservas</title>
-    <link rel="stylesheet" href="/css/reservas.css">
+    <link rel="stylesheet" th:href="@{/css/inicio.css}">
+    <style>
+        .form-card { background: #fff; padding: 24px; border-radius: 12px; border: 1px solid #e2e8f0; margin-bottom: 24px; }
+        .form-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 16px; }
+        .form-group { display: flex; flex-direction: column; gap: 5px; }
+        .form-group label { font-size: 12px; font-weight: 600; color: #64748b; }
+        .form-grid input, .form-grid select { padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; background: #fff; }
+        .btn-gold { background: #c69c53; color: #0b192c; border: none; padding: 10px 20px; border-radius: 8px; font-weight: bold; cursor: pointer; }
+        .btn-gold:hover { background: #b38940; }
+        .btn-edit { color: #0b192c; background: #e2e8f0; padding: 5px 10px; border-radius: 6px; text-decoration: none; font-size: 12px; font-weight: 600; }
+        .btn-del { color: #991b1b; background: #fee2e2; padding: 5px 10px; border-radius: 6px; text-decoration: none; font-size: 12px; font-weight: 600; margin-left: 6px; }
+        .cancel-status { background-color: #fee2e2; color: #991b1b; }
+        .search-input { padding: 8px 14px; border: 1px solid #cbd5e1; border-radius: 20px; font-size: 13px; width: 260px; outline: none; }
+        .search-input:focus { border-color: #c69c53; }
+        .price-tag { font-weight: 700; color: #0b192c; }
+    </style>
 </head>
 <body>
 
 <aside class="sidebar">
-    <div class="logo">HOTEL<br>MIRADOR</div>
-    <p class="subtitle">SISTEMA DE RESERVAS</p>
-
-    <nav>
-        <a href="/inicio">Panel principal</a>
-        <a href="/reservas" class="active">Reservas</a>
-        <a href="/huespedes">Huéspedes</a>
-        <a href="/habitaciones">Habitaciones</a>
-        <a href="/reportes">Reportes</a>
-    </nav>
-
+    <div class="sidebar-top">
+        <div class="logo">HOTEL<br>MIRADOR</div>
+        <p class="subtitle">SISTEMA DE RESERVAS</p>
+        <nav>
+            <a href="/inicio">Panel principal</a>
+            <a href="/reservas" class="active">Reservas</a>
+            <a href="/huespedes">Huéspedes</a>
+            <a href="/habitaciones">Habitaciones</a>
+            <a href="/empleados">Empleados</a>
+            <a href="/reportes">Reportes</a>
+            <a href="/soporte">Soporte</a>
+        </nav>
+    </div>
     <a href="/" class="logout">Cerrar sesión</a>
-
 </aside>
 
 <main class="content">
-
     <header>
         <div>
-            <h1>Consulta de reservas</h1>
-            <p>Consulte y administre las reservaciones del hotel.</p>
+            <h1>Gestión de Reservas</h1>
+            <p>Registre nuevas reservaciones, modifique estados o cancele estadías.</p>
         </div>
         <div class="user">Administrador</div>
     </header>
 
-    <section class="toolbar">
-        <div>
-            <h2>Listado de reservas</h2>
-            <p>Resumen de las reservaciones registradas.</p>
+    <section class="form-card">
+        <h3 style="margin-bottom: 14px; color: #0b192c;">Nueva Reservación</h3>
+
+        <form th:action="@{/reservas/guardar}" th:object="${reserva}" method="post">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Identificación del Huésped</label>
+                    <input type="text" name="identificacionHuesped" placeholder="Ej. 1-2345-6789" required />
+                </div>
+
+                <div class="form-group">
+                    <label>Nombre del Huésped</label>
+                    <input type="text" name="nombreHuesped" placeholder="Escriba el nombre completo" required />
+                </div>
+
+                <div class="form-group">
+                    <label>Teléfono (Opcional)</label>
+                    <input type="text" name="telefonoHuesped" placeholder="Ej. 8888-8888" />
+                </div>
+
+                <div class="form-group">
+                    <label>Correo (Opcional)</label>
+                    <input type="email" name="correoHuesped" placeholder="Ej. cliente@correo.com" />
+                </div>
+
+                <div class="form-group">
+                    <label>Habitación</label>
+                    <select th:field="*{habitacion.idHabitacion}" required>
+                        <option value="">-- Seleccione habitación --</option>
+                        <option th:each="hab : ${habitaciones}" th:value="${hab.idHabitacion}"
+                                th:text="${hab.codigo + ' - ' + hab.tipoHabitacion.nombre + ' (₡' + hab.tipoHabitacion.tarifaBase + '/noche)'}"></option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Estado</label>
+                    <select th:field="*{estadoReserva.idEstado}" required>
+                        <option th:each="est : ${estados}" th:value="${est.idEstado}" th:text="${est.nombre}"></option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Fecha de Entrada</label>
+                    <input type="date" th:field="*{fechaEntrada}" max="2099-12-31" required />
+                </div>
+
+                <div class="form-group">
+                    <label>Fecha de Salida</label>
+                    <input type="date" th:field="*{fechaSalida}" max="2099-12-31" required />
+                </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 16px;">
+                <label>Observaciones</label>
+                <input type="text" th:field="*{observaciones}" placeholder="Notas adicionales"
+                       style="padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px;" />
+            </div>
+
+            <button type="submit" class="btn-gold">Registrar Reserva</button>
+        </form>
+    </section>
+
+    <section class="activity-panel">
+        <div class="panel-header">
+            <h3>Reservas Registradas</h3>
+            <input type="text" id="buscadorReservas" class="search-input" placeholder="Buscar por cliente, código o estado..." onkeyup="filtrarTabla('buscadorReservas', 'tablaReservas')">
         </div>
-        <a href="/reserva" class="btn-new">+ Nueva reserva</a>
-    </section>
-
-    <section class="filters">
-        <input type="text" placeholder="Buscar por huésped o habitación">
-
-        <select>
-            <option value="">Todos los estados</option>
-            <option>Pendiente</option>
-            <option>Confirmada</option>
-            <option>Cancelada</option>
-        </select>
-
-        <button type="button">Buscar</button>
-    </section>
-
-    <section class="table-container">
-        <table>
+        <table id="tablaReservas">
             <thead>
             <tr>
-                <th>N.º</th>
+                <th>ID</th>
                 <th>Huésped</th>
                 <th>Habitación</th>
                 <th>Entrada</th>
                 <th>Salida</th>
+                <th>Total Est.</th>
                 <th>Estado</th>
                 <th>Acciones</th>
             </tr>
             </thead>
-
             <tbody>
-            <tr>
-                <td>001</td>
-                <td>Juan Rodríguez</td>
-                <td>101</td>
-                <td>15/11/2026</td>
-                <td>18/11/2026</td>
-                <td><span class="status confirmed">Confirmada</span></td>
-                <td><a href="/reserva/editar">Editar</a></td>
-            </tr>
-
-            <tr>
-                <td>002</td>
-                <td>María Fernández</td>
-                <td>102</td>
-                <td>20/11/2026</td>
-                <td>23/11/2026</td>
-                <td><span class="status pending">Pendiente</span></td>
-                <td><a href="/reserva/editar">Editar</a></td>
-            </tr>
-
-            <tr>
-                <td>003</td>
-                <td>Carlos Méndez</td>
-                <td>103</td>
-                <td>25/11/2026</td>
-                <td>28/11/2026</td>
-                <td><span class="status cancelled">Cancelada</span></td>
-                <td><a href="/reserva/editar">Editar</a></td>
+            <tr th:each="r : ${reservas}"
+                th:with="noches=${T(java.time.temporal.ChronoUnit).DAYS.between(r.fechaEntrada, r.fechaSalida)}">
+                <td th:text="${r.idReserva}">1</td>
+                <td>
+                    <strong th:text="${r.huesped.nombre}">Maria Gonzalez</strong><br>
+                    <small style="color: #64748b;" th:text="${r.huesped.identificacion}">1-1111-1111</small>
+                </td>
+                <td th:text="${r.habitacion.codigo + ' (' + r.habitacion.tipoHabitacion.nombre + ')'}">H-101</td>
+                <td th:text="${r.fechaEntrada}">2026-12-02</td>
+                <td th:text="${r.fechaSalida}">2026-12-05</td>
+                <td class="price-tag" th:text="${'₡' + (r.habitacion.tipoHabitacion.tarifaBase * (noches > 0 ? noches : 1)) + ' (' + (noches > 0 ? noches : 1) + ' n.)'}">₡105000.00</td>
+                <td>
+                        <span th:class="${r.estadoReserva.nombre == 'CONFIRMADA'} ? 'status active-status' : (${r.estadoReserva.nombre == 'CANCELADA'} ? 'status cancel-status' : 'status pending-status')"
+                              th:text="${r.estadoReserva.nombre}">CONFIRMADA</span>
+                </td>
+                <td>
+                    <a th:href="@{/reservas/editar/{id}(id=${r.idReserva})}" class="btn-edit">Editar</a>
+                    <a th:href="@{/reservas/eliminar/{id}(id=${r.idReserva})}" class="btn-del"
+                       onclick="return confirm('¿Seguro que deseas eliminar esta reserva?');">Eliminar</a>
+                </td>
             </tr>
             </tbody>
         </table>
     </section>
 
     <footer>© 2026 Hotel Mirador | Sistema de Reservas</footer>
-
 </main>
+
+<script>
+    function filtrarTabla(inputId, tablaId) {
+        const filtro = document.getElementById(inputId).value.toLowerCase();
+        const filas = document.getElementById(tablaId).getElementsByTagName('tbody')[0].getElementsByTagName('tr');
+        for (let i = 0; i < filas.length; i++) {
+            const textoFila = filas[i].textContent.toLowerCase();
+            filas[i].style.display = textoFila.includes(filtro) ? '' : 'none';
+        }
+    }
+</script>
 
 </body>
 </html>

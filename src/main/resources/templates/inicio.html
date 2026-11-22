@@ -1,76 +1,125 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Hotel Mirador | Panel principal</title>
-    <link rel="stylesheet" href="/css/inicio.css">
+    <link rel="stylesheet" th:href="@{/css/inicio.css}">
+    <style>
+        .summary-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-bottom: 28px; }
+        .search-input { padding: 8px 14px; border: 1px solid #cbd5e1; border-radius: 20px; font-size: 13px; width: 250px; outline: none; }
+        .search-input:focus { border-color: #c69c53; }
+    </style>
 </head>
 <body>
 
 <aside class="sidebar">
-    <div class="logo">HOTEL<br>MIRADOR</div>
-    <p class="subtitle">SISTEMA DE RESERVAS</p>
+    <div class="sidebar-top">
+        <div class="logo">HOTEL<br>MIRADOR</div>
+        <p class="subtitle">SISTEMA DE RESERVAS</p>
 
-    <nav>
-        <a href="/inicio" class="active">Panel principal</a>
-        <a href="/reservas">Reservas</a>
-        <a href="/huespedes">Huéspedes</a>
-        <a href="/habitaciones">Habitaciones</a>
-        <a href="/reportes">Reportes</a>
-    </nav>
+        <nav>
+            <a href="/inicio" class="active">Panel principal</a>
+            <a href="/reservas">Reservas</a>
+            <a href="/huespedes">Huéspedes</a>
+            <a href="/habitaciones">Habitaciones</a>
+            <a href="/empleados">Empleados</a>
+            <a href="/reportes">Reportes</a>
+            <a href="/soporte">Soporte</a>
+        </nav>
+    </div>
 
     <a href="/" class="logout">Cerrar sesión</a>
-
 </aside>
 
 <main class="content">
     <header>
         <div>
             <h1>Panel principal</h1>
-            <p>Bienvenido al sistema de gestión de Hotel Mirador.</p>
+            <p>Resumen operativo y financiero de Hotel Mirador.</p>
         </div>
         <div class="user">Administrador</div>
     </header>
 
     <section class="welcome">
         <h2>Bienvenido a Hotel Mirador</h2>
-        <p>Administre las reservas, huéspedes y habitaciones desde un solo lugar.</p>
+        <p>Monitoree la ocupación, los ingresos confirmados y las reservaciones activas desde un solo lugar.</p>
     </section>
 
-    <section class="cards">
-        <div class="card">
-            <span>Reservas</span>
-            <h2>Gestión</h2>
-            <p>Consultar y administrar reservas.</p>
-            <a href="/reservas">Ver reservas →</a>
+    <!-- 4 Indicadores Ejecutivos -->
+    <section class="summary-grid-4">
+        <div class="summary-box">
+            <span>Habitaciones Activas</span>
+            <h3 th:text="${disponibles + ' / ' + totalHabitaciones}">0 / 0</h3>
+            <p>Disponibles para operar</p>
         </div>
 
-        <div class="card">
+        <div class="summary-box">
+            <span>Total Reservas</span>
+            <h3 th:text="${totalReservas}">0</h3>
+            <p>Registradas en sistema</p>
+        </div>
+
+        <div class="summary-box">
             <span>Huéspedes</span>
-            <h2>Clientes</h2>
-            <p>Consultar información de huéspedes.</p>
-            <a href="/huespedes">Ver huéspedes →</a>
+            <h3 th:text="${totalHuespedes}">0</h3>
+            <p>Clientes registrados</p>
         </div>
 
-        <div class="card">
-            <span>Habitaciones</span>
-            <h2>Alojamiento</h2>
-            <p>Consultar habitaciones disponibles.</p>
-            <a href="/habitaciones">Ver habitaciones →</a>
+        <div class="summary-box">
+            <span>Ingresos Confirmados</span>
+            <h3 th:text="${'₡' + ingresosConfirmados}">₡0.00</h3>
+            <p>Proyección estadías activas</p>
+        </div>
+    </section>
+
+    <!-- Tabla con Buscador en Tiempo Real -->
+    <section class="activity-panel">
+        <div class="panel-header">
+            <h3>Movimientos recientes</h3>
+            <input type="text" id="buscadorInicio" class="search-input" placeholder="Buscar huésped o habitación..." onkeyup="filtrarTabla('buscadorInicio', 'tablaInicio')">
         </div>
 
-        <div class="card">
-            <span>Reportes</span>
-            <h2>Resumen</h2>
-            <p>Consultar información general del hotel.</p>
-            <a href="/reportes">Ver reportes →</a>
-        </div>
+        <table id="tablaInicio">
+            <thead>
+            <tr>
+                <th>Huésped</th>
+                <th>Habitación</th>
+                <th>Categoría</th>
+                <th>Entrada</th>
+                <th>Salida</th>
+                <th>Estado</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="r : ${ultimasReservas}">
+                <td th:text="${r.huesped.nombre}">Huésped</td>
+                <td th:text="${r.habitacion.codigo}">H-101</td>
+                <td th:text="${r.habitacion.tipoHabitacion.nombre}">SENCILLA</td>
+                <td th:text="${r.fechaEntrada}">2026-12-02</td>
+                <td th:text="${r.fechaSalida}">2026-12-05</td>
+                <td>
+                        <span th:class="${r.estadoReserva.nombre == 'CONFIRMADA'} ? 'status active-status' : 'status pending-status'"
+                              th:text="${r.estadoReserva.nombre}">CONFIRMADA</span>
+                </td>
+            </tr>
+            </tbody>
+        </table>
     </section>
 
     <footer>© 2026 Hotel Mirador | Sistema de Reservas</footer>
-
 </main>
+
+<script>
+    function filtrarTabla(inputId, tablaId) {
+        const filtro = document.getElementById(inputId).value.toLowerCase();
+        const filas = document.getElementById(tablaId).getElementsByTagName('tbody')[0].getElementsByTagName('tr');
+        for (let i = 0; i < filas.length; i++) {
+            const textoFila = filas[i].textContent.toLowerCase();
+            filas[i].style.display = textoFila.includes(filtro) ? '' : 'none';
+        }
+    }
+</script>
 
 </body>
 </html>

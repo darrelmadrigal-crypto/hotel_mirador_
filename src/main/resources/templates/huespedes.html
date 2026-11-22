@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hotel Mirador | Huéspedes</title>
+    <link rel="stylesheet" th:href="@{/css/huespedes.css}">
+</head>
+<body>
+
+<h1>Gestión de Huéspedes</h1>
+
+<a th:href="@{/inicio}">Volver al inicio</a>
+
+<table border="1">
+    <thead>
+    <tr>
+        <th>ID</th>
+        <th>Identificación</th>
+        <th>Nombre</th>
+        <th>Teléfono</th>
+        <th>Correo</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    <tr th:each="h : ${huespedes}">
+        <td th:text="${h.idHuesped}"></td>
+        <td th:text="${h.identificacion}"></td>
+        <td th:text="${h.nombre}"></td>
+        <td th:text="${h.telefono}"></td>
+        <td th:text="${h.correo}"></td>
+    </tr>
+
+    <tr th:if="${#lists.isEmpty(huespedes)}">
+        <td colspan="5">No hay huéspedes registrados.</td>
+    </tr>
+    </tbody>
+</table>
+
+</body>
+</html>
