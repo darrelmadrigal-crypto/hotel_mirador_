@@ -2,58 +2,99 @@
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Reportes | Hotel Mirador</title>
-    <link rel="stylesheet" th:href="@{/css/reportes.css}">
+    <title>Hotel Mirador | Reportes</title>
+    <link rel="stylesheet" th:href="@{/css/inicio.css}">
 </head>
 <body>
 
-<div class="contenedor">
+<aside class="sidebar">
+    <div class="sidebar-top">
+        <div class="logo">HOTEL<br>MIRADOR</div>
+        <p class="subtitle">SISTEMA DE RESERVAS</p>
+        <nav>
+            <a href="/inicio">Panel principal</a>
+            <a href="/reservas">Reservas</a>
+            <a href="/huespedes">Huéspedes</a>
+            <a href="/habitaciones">Habitaciones</a>
+            <a href="/empleados" th:if="${#strings.equalsIgnoreCase(session.rolUsuario, 'ADMIN') or #strings.equalsIgnoreCase(session.rolUsuario, 'ADMINISTRADOR')}">Empleados</a>
+            <a href="/reportes" class="active" th:if="${#strings.equalsIgnoreCase(session.rolUsuario, 'ADMIN') or #strings.equalsIgnoreCase(session.rolUsuario, 'ADMINISTRADOR')}">Reportes</a>
+            <a href="/soporte">Soporte</a>
+        </nav>
+    </div>
+    <a href="/logout" class="logout">Cerrar sesión</a>
+</aside>
+
+<main class="content">
     <header>
-        <h1>Hotel Mirador</h1>
-        <p>Reportes y resumen general</p>
-        <a href="/inicio">← Volver al panel principal</a>
+        <div>
+            <h1>Reportes del Hotel</h1>
+            <p>Consolidado general de ocupación, tarifas y reservaciones.</p>
+        </div>
+        <div class="user" th:text="${session.usuarioLogueado != null ? session.usuarioLogueado.nombre + ' (' + session.rolUsuario + ')' : 'Usuario'}">Administrador</div>
     </header>
 
-    <main>
-        <h2>Resumen de reservas</h2>
-        <p class="descripcion">Vista general de la información del hotel.</p>
+    <section class="activity-panel" style="margin-bottom: 24px;">
+        <div class="panel-header">
+            <h3>Reporte General de Habitaciones y Tarifas</h3>
+        </div>
+        <table>
+            <thead>
+            <tr>
+                <th>Código</th>
+                <th>Categoría</th>
+                <th>Capacidad</th>
+                <th>Tarifa Base</th>
+                <th>Estado</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="hab : ${habitaciones}">
+                <td th:text="${hab.codigo}">H-101</td>
+                <td th:text="${hab.tipoHabitacion.nombre}">SENCILLA</td>
+                <td th:text="${hab.tipoHabitacion.capacidad + ' personas'}">2 personas</td>
+                <td th:text="${'₡' + hab.tipoHabitacion.tarifaBase}">₡35000.00</td>
+                <td>
+                    <span th:class="${hab.estado == 'ACTIVA'} ? 'status active-status' : 'status pending-status'"
+                          th:text="${hab.estado}">ACTIVA</span>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
 
-        <section class="tarjetas">
-            <article class="tarjeta">
-                <h3>Reservas totales</h3>
-                <p class="numero">48</p>
-                <span>Registros de ejemplo</span>
-            </article>
+    <section class="activity-panel">
+        <div class="panel-header">
+            <h3>Historial Completo de Reservaciones</h3>
+        </div>
+        <table>
+            <thead>
+            <tr>
+                <th>#</th>
+                <th>Cliente</th>
+                <th>Identificación</th>
+                <th>Habitación</th>
+                <th>Entrada</th>
+                <th>Salida</th>
+                <th>Estado</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="r : ${reservas}">
+                <td th:text="${r.idReserva}">1</td>
+                <td th:text="${r.huesped.nombre}">Maria Gonzalez</td>
+                <td th:text="${r.huesped.identificacion}">1-1111-1111</td>
+                <td th:text="${r.habitacion.codigo}">H-101</td>
+                <td th:text="${r.fechaEntrada}">2026-12-02</td>
+                <td th:text="${r.fechaSalida}">2026-12-05</td>
+                <td th:text="${r.estadoReserva.nombre}">CONFIRMADA</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
 
-            <article class="tarjeta">
-                <h3>Confirmadas</h3>
-                <p class="numero">32</p>
-                <span>Reservas confirmadas</span>
-            </article>
+    <footer>© 2026 Hotel Mirador | Sistema de Reservas</footer>
+</main>
 
-            <article class="tarjeta">
-                <h3>Pendientes</h3>
-                <p class="numero">11</p>
-                <span>Reservas por confirmar</span>
-            </article>
-
-            <article class="tarjeta">
-                <h3>Canceladas</h3>
-                <p class="numero">5</p>
-                <span>Reservas canceladas</span>
-            </article>
-        </section>
-
-        <section class="resumen">
-            <h2>Información del reporte</h2>
-            <p><strong>Período:</strong> Noviembre de 2026</p>
-            <p><strong>Área:</strong> Gestión de reservas</p>
-            <p><strong>Estado:</strong> Prototipo de presentación</p>
-            <p><strong>Objetivo:</strong> Facilitar la consulta y revisión de las reservas registradas.</p>
-        </section>
-    </main>
-</div>
-
+<script th:src="@{/css/js/confirmacion.js}"></script>
 </body>
 </html>

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Hotel Mirador | Habitaciones</title>
+    <link rel="stylesheet" th:href="@{/css/inicio.css}">
+    <style>
+        .form-card { background: #fff; padding: 24px; border-radius: 12px; border: 1px solid #e2e8f0; margin-bottom: 24px; }
+        .form-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 16px; }
+        .form-grid input, .form-grid select { padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; background: #fff; }
+        .btn-gold { background: #c69c53; color: #0b192c; border: none; padding: 10px 20px; border-radius: 8px; font-weight: bold; cursor: pointer; }
+        .btn-gold:hover { background: #b38940; }
+        .btn-edit { color: #0b192c; background: #e2e8f0; padding: 5px 10px; border-radius: 6px; text-decoration: none; font-size: 12px; font-weight: 600; }
+        .btn-del { color: #991b1b; background: #fee2e2; padding: 5px 10px; border-radius: 6px; text-decoration: none; font-size: 12px; font-weight: 600; margin-left: 6px; }
+        .alert-error { background: #fee2e2; color: #991b1b; padding: 12px; border-radius: 8px; margin-bottom: 16px; font-size: 14px; }
+    </style>
+</head>
+<body>
+
+<aside class="sidebar">
+    <div class="sidebar-top">
+        <div class="logo">HOTEL<br>MIRADOR</div>
+        <p class="subtitle">SISTEMA DE RESERVAS</p>
+        <nav>
+            <a href="/inicio">Panel principal</a>
+            <a href="/reservas">Reservas</a>
+            <a href="/huespedes">Huéspedes</a>
+            <a href="/habitaciones" class="active">Habitaciones</a>
+            <a href="/empleados" th:if="${#strings.equalsIgnoreCase(session.rolUsuario, 'ADMIN') or #strings.equalsIgnoreCase(session.rolUsuario, 'ADMINISTRADOR')}">Empleados</a>
+            <a href="/reportes" th:if="${#strings.equalsIgnoreCase(session.rolUsuario, 'ADMIN') or #strings.equalsIgnoreCase(session.rolUsuario, 'ADMINISTRADOR')}">Reportes</a>
+            <a href="/soporte">Soporte</a>
+        </nav>
+    </div>
+    <a href="/logout" class="logout">Cerrar sesión</a>
+</aside>
+
+<main class="content">
+    <header>
+        <div>
+            <h1>Gestión de Habitaciones</h1>
+            <p>Administre el inventario y estado de las habitaciones del hotel.</p>
+        </div>
+        <div class="user" th:text="${session.usuarioLogueado != null ? session.usuarioLogueado.nombre + ' (' + session.rolUsuario + ')' : 'Usuario'}">Administrador</div>
+    </header>
+
+    <div th:if="${param.error}" class="alert-error">
+        No se puede eliminar esta habitación porque tiene reservas registradas o no tienes permisos suficientes.
+    </div>
+
+    <section class="form-card">
+        <h3 style="margin-bottom: 14px; color: #0b192c;"
+            th:text="${habitacion.idHabitacion != null} ? 'Editar Habitación' : 'Nueva Habitación'">Nueva Habitación</h3>
+
+        <form th:action="@{/habitaciones/guardar}" th:object="${habitacion}" method="post">
+            <input type="hidden" th:field="*{idHabitacion}" />
+
+            <div class="form-grid">
+                <input type="text" th:field="*{codigo}" placeholder="Código (ej. H-103)" required />
+
+                <select th:field="*{tipoHabitacion.idTipo}" required>
+                    <option value="">-- Tipo --</option>
+                    <option th:each="t : ${tipos}" th:value="${t.idTipo}" th:text="${t.nombre + ' (₡' + t.tarifaBase + ')'}"></option>
+                </select>
+
+                <input type="text" th:field="*{ubicacion}" placeholder="Ubicación (ej. Primer piso)" />
+
+                <select th:field="*{estado}" required>
+                    <option value="ACTIVA">ACTIVA</option>
+                    <option value="MANTENIMIENTO">MANTENIMIENTO</option>
+                </select>
+
+                <input type="text" th:field="*{observaciones}" placeholder="Observaciones" />
+            </div>
+
+            <button type="submit" class="btn-gold"
+                    th:text="${habitacion.idHabitacion != null} ? 'Actualizar Habitación' : 'Guardar Habitación'">Guardar</button>
+            <a th:if="${habitacion.idHabitacion != null}" href="/habitaciones" class="btn-edit" style="padding: 10px 16px; margin-left: 8px;">Cancelar</a>
+        </form>
+    </section>
+
+    <section class="activity-panel">
+        <div class="panel-header">
+            <h3>Listado de Habitaciones</h3>
+        </div>
+        <table>
+            <thead>
+            <tr>
+                <th>Código</th>
+                <th>Tipo</th>
+                <th>Capacidad</th>
+                <th>Tarifa Base</th>
+                <th>Ubicación</th>
+                <th>Estado</th>
+                <th>Observaciones</th>
+                <th>Acciones</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="hab : ${habitaciones}">
+                <td th:text="${hab.codigo}">H-101</td>
+                <td th:text="${hab.tipoHabitacion.nombre}">SENCILLA</td>
+                <td th:text="${hab.tipoHabitacion.capacidad + ' pers.'}">2 pers.</td>
+                <td th:text="${'₡' + hab.tipoHabitacion.tarifaBase}">₡35000.00</td>
+                <td th:text="${hab.ubicacion != null ? hab.ubicacion : '-'}">Primer piso</td>
+                <td>
+                    <span th:class="${hab.estado == 'ACTIVA'} ? 'status active-status' : 'status pending-status'"
+                          th:text="${hab.estado}">ACTIVA</span>
+                </td>
+                <td th:text="${hab.observaciones != null ? hab.observaciones : '-'}">-</td>
+                <td>
+                    <a th:href="@{/habitaciones/editar/{id}(id=${hab.idHabitacion})}" class="btn-edit">Editar</a>
+                    <a th:if="${#strings.equalsIgnoreCase(session.rolUsuario, 'ADMIN') or #strings.equalsIgnoreCase(session.rolUsuario, 'ADMINISTRADOR')}"
+                       th:href="@{/habitaciones/eliminar/{id}(id=${hab.idHabitacion})}" class="btn-del"
+                       onclick="return confirm('¿Seguro que deseas eliminar esta habitación?');">Eliminar</a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <footer>© 2026 Hotel Mirador | Sistema de Reservas</footer>
+</main>
+
+<script th:src="@{/css/js/confirmacion.js}"></script>
+</body>
+</html>

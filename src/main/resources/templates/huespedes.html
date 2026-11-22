@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Hotel Mirador | Huéspedes</title>
+    <link rel="stylesheet" th:href="@{/css/inicio.css}">
+    <style>
+        .form-card { background: #fff; padding: 24px; border-radius: 12px; border: 1px solid #e2e8f0; margin-bottom: 24px; }
+        .form-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+        .form-group { display: flex; flex-direction: column; gap: 5px; }
+        .form-group label { font-size: 12px; font-weight: 600; color: #64748b; }
+        .form-grid input { padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; background: #fff; }
+        .btn-gold { background: #c69c53; color: #0b192c; border: none; padding: 10px 20px; border-radius: 8px; font-weight: bold; cursor: pointer; }
+        .btn-gold:hover { background: #b38940; }
+        .btn-edit { color: #0b192c; background: #e2e8f0; padding: 5px 10px; border-radius: 6px; text-decoration: none; font-size: 12px; font-weight: 600; }
+        .btn-del { color: #991b1b; background: #fee2e2; padding: 5px 10px; border-radius: 6px; text-decoration: none; font-size: 12px; font-weight: 600; margin-left: 6px; }
+        .alert-error { background: #fee2e2; color: #991b1b; padding: 12px; border-radius: 8px; margin-bottom: 16px; font-size: 14px; }
+    </style>
+</head>
+<body>
+
+<aside class="sidebar">
+    <div class="sidebar-top">
+        <div class="logo">HOTEL<br>MIRADOR</div>
+        <p class="subtitle">SISTEMA DE RESERVAS</p>
+        <nav>
+            <a href="/inicio">Panel principal</a>
+            <a href="/reservas">Reservas</a>
+            <a href="/huespedes" class="active">Huéspedes</a>
+            <a href="/habitaciones">Habitaciones</a>
+            <a href="/empleados" th:if="${#strings.equalsIgnoreCase(session.rolUsuario, 'ADMIN') or #strings.equalsIgnoreCase(session.rolUsuario, 'ADMINISTRADOR')}">Empleados</a>
+            <a href="/reportes" th:if="${#strings.equalsIgnoreCase(session.rolUsuario, 'ADMIN') or #strings.equalsIgnoreCase(session.rolUsuario, 'ADMINISTRADOR')}">Reportes</a>
+            <a href="/soporte">Soporte</a>
+        </nav>
+    </div>
+    <a href="/logout" class="logout">Cerrar sesión</a>
+</aside>
+
+<main class="content">
+    <header>
+        <div>
+            <h1>Gestión de Huéspedes</h1>
+            <p>Registre, edite o consulte la información de los clientes del hotel.</p>
+        </div>
+        <div class="user" th:text="${session.usuarioLogueado != null ? session.usuarioLogueado.nombre + ' (' + session.rolUsuario + ')' : 'Usuario'}">Usuario</div>
+    </header>
+
+    <div th:if="${param.error}" class="alert-error">
+        No se puede eliminar este huésped porque tiene reservaciones registradas o no tienes permisos suficientes.
+    </div>
+
+    <section class="form-card">
+        <h3 style="margin-bottom: 14px; color: #0b192c;"
+            th:text="${huesped.idHuesped != null} ? 'Editar Huésped' : 'Nuevo Huésped'">Nuevo Huésped</h3>
+
+        <form th:action="@{/huespedes/guardar}" th:object="${huesped}" method="post">
+            <input type="hidden" th:field="*{idHuesped}" />
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Identificación</label>
+                    <input type="text" th:field="*{identificacion}" placeholder="Ej. 1-1111-1111" required />
+                </div>
+
+                <div class="form-group">
+                    <label>Nombre Completo</label>
+                    <input type="text" th:field="*{nombre}" placeholder="Ej. María González" required />
+                </div>
+
+                <div class="form-group">
+                    <label>Teléfono</label>
+                    <input type="text" th:field="*{telefono}" placeholder="Ej. 8888-8888" />
+                </div>
+
+                <div class="form-group">
+                    <label>Correo Electrónico</label>
+                    <input type="email" th:field="*{correo}" placeholder="Ej. correo@ejemplo.com" />
+                </div>
+            </div>
+
+            <button type="submit" class="btn-gold"
+                    th:text="${huesped.idHuesped != null} ? 'Actualizar Huésped' : 'Guardar Huésped'">Guardar</button>
+            <a th:if="${huesped.idHuesped != null}" href="/huespedes" class="btn-edit" style="padding: 10px 16px; margin-left: 8px;">Cancelar</a>
+        </form>
+    </section>
+
+    <section class="activity-panel">
+        <div class="panel-header">
+            <h3>Listado de Huéspedes</h3>
+        </div>
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Identificación</th>
+                <th>Nombre</th>
+                <th>Teléfono</th>
+                <th>Correo</th>
+                <th>Acciones</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="h : ${huespedes}">
+                <td th:text="${h.idHuesped}">1</td>
+                <td th:text="${h.identificacion}">1-1111-1111</td>
+                <td style="font-weight: 600;" th:text="${h.nombre}">María González</td>
+                <td th:text="${h.telefono != null ? h.telefono : '-'}">8888-8888</td>
+                <td th:text="${h.correo != null ? h.correo : '-'}">maria@correo.com</td>
+                <td>
+                    <a th:href="@{/huespedes/editar/{id}(id=${h.idHuesped})}" class="btn-edit">Editar</a>
+                    <a th:if="${#strings.equalsIgnoreCase(session.rolUsuario, 'ADMIN') or #strings.equalsIgnoreCase(session.rolUsuario, 'ADMINISTRADOR')}"
+                       th:href="@{/huespedes/eliminar/{id}(id=${h.idHuesped})}" class="btn-del"
+                       onclick="return confirm('¿Seguro que deseas eliminar este huésped?');">Eliminar</a>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(huespedes)}">
+                <td colspan="6">No hay huéspedes registrados.</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <footer>© 2026 Hotel Mirador | Sistema de Reservas</footer>
+</main>
+
+<script th:src="@{/css/js/confirmacion.js}"></script>
+</body>
+</html>
