@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Historial del huésped | Hotel Mirador</title>
+    <link rel="stylesheet" th:href="@{/css/vistas-hotel.css}">
+</head>
+<body>
+<main class="ficha">
+    <a class="boton" th:href="@{/reservas}">Volver a Reservas</a>
+    <h1>Historial del huésped</h1>
+    <p th:text="${huesped.nombre + ' · ' + huesped.identificacion}"></p>
+
+    <p th:if="${#lists.isEmpty(reservas)}">Este huésped todavía no tiene reservaciones.</p>
+
+    <div class="tabla" th:unless="${#lists.isEmpty(reservas)}">
+        <table>
+            <thead>
+            <tr><th>Reserva</th><th>Habitación</th><th>Entrada</th><th>Salida</th><th>Estado</th></tr>
+            </thead>
+            <tbody>
+            <tr th:each="r : ${reservas}">
+                <td><a th:href="@{/reservas/detalle/{id}(id=${r.idReserva})}"
+                       th:text="${'Reserva ' + r.idReserva}"></a></td>
+                <td th:text="${r.habitacion.codigo}"></td>
+                <td th:text="${r.fechaEntrada}"></td>
+                <td th:text="${r.fechaSalida}"></td>
+                <td th:text="${r.estadoReserva.nombre}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

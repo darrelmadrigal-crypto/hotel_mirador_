@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Reporte de reservaciones | Hotel Mirador</title>
+    <link rel="stylesheet" th:href="@{/css/vistas-hotel.css}">
+</head>
+<body>
+<main class="ficha">
+    <div class="filtros no-imprimir">
+        <a class="boton" th:href="@{/estadisticas(desde=${desde},hasta=${hasta})}">Volver a Estadísticas</a>
+        <button class="boton" type="button" th:unless="${rangoInvalido}" onclick="window.print()">
+            Guardar como PDF
+        </button>
+    </div>
+
+    <h1>Hotel Mirador · Reporte de reservaciones</h1>
+    <p th:if="${rangoInvalido}" role="alert">El rango de fechas está invertido.</p>
+
+    <div th:unless="${rangoInvalido}">
+        <p th:text="${'Fechas de entrada: ' + (desde == null ? 'sin límite inicial' : desde)
+                     + ' a ' + (hasta == null ? 'sin límite final' : hasta)}"></p>
+
+        <dl class="datos">
+            <div><dt>Total de reservaciones</dt><dd th:text="${#lists.size(reservas)}"></dd></div>
+            <div th:each="estado : ${porEstado}">
+                <dt th:text="${estado.key}"></dt><dd th:text="${estado.value}"></dd>
+            </div>
+            <div><dt>Ingresos estimados</dt><dd th:text="${'₡' + ingresos}"></dd></div>
+        </dl>
+
+        <p th:if="${#lists.isEmpty(reservas)}">No hay reservaciones para el período seleccionado.</p>
+
+        <div class="tabla" th:unless="${#lists.isEmpty(reservas)}">
+            <table>
+                <thead>
+                <tr><th>ID</th><th>Huésped</th><th>Habitación</th><th>Entrada</th><th>Salida</th><th>Estado</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="r : ${reservas}">
+                    <td th:text="${r.idReserva}"></td>
+                    <td th:text="${r.huesped.nombre}"></td>
+                    <td th:text="${r.habitacion.codigo}"></td>
+                    <td th:text="${r.fechaEntrada}"></td>
+                    <td th:text="${r.fechaSalida}"></td>
+                    <td th:text="${r.estadoReserva.nombre}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+</body>
+</html>

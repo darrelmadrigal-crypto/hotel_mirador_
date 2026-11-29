@@ -2,108 +2,169 @@
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Hotel Mirador | Reservas</title>
     <link rel="stylesheet" th:href="@{/css/inicio.css}">
-    <style>
-        .form-card { background: #fff; padding: 24px; border-radius: 12px; border: 1px solid #e2e8f0; margin-bottom: 24px; }
-        .form-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 16px; }
-        .form-group { display: flex; flex-direction: column; gap: 5px; }
-        .form-group label { font-size: 12px; font-weight: 600; color: #64748b; }
-        .form-grid input, .form-grid select { padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; background: #fff; }
-        .btn-gold { background: #c69c53; color: #0b192c; border: none; padding: 10px 20px; border-radius: 8px; font-weight: bold; cursor: pointer; }
-        .btn-gold:hover { background: #b38940; }
-        .btn-edit { color: #0b192c; background: #e2e8f0; padding: 5px 10px; border-radius: 6px; text-decoration: none; font-size: 12px; font-weight: 600; }
-        .btn-del { color: #991b1b; background: #fee2e2; padding: 5px 10px; border-radius: 6px; text-decoration: none; font-size: 12px; font-weight: 600; margin-left: 6px; }
-        .cancel-status { background-color: #fee2e2; color: #991b1b; }
-        .search-input { padding: 8px 14px; border: 1px solid #cbd5e1; border-radius: 20px; font-size: 13px; width: 260px; outline: none; }
-        .search-input:focus { border-color: #c69c53; }
-        .price-tag { font-weight: 700; color: #0b192c; }
-    </style>
+    <link rel="stylesheet" th:href="@{/css/reservas.css}">
 </head>
 <body>
 
-<aside class="sidebar">
+<aside class="sidebar"
+       th:with="esAdmin=${#strings.equalsIgnoreCase(session.rolUsuario, 'ADMIN')
+                    or #strings.equalsIgnoreCase(session.rolUsuario, 'ADMINISTRADOR')}">
     <div class="sidebar-top">
         <div class="logo">HOTEL<br>MIRADOR</div>
         <p class="subtitle">SISTEMA DE RESERVAS</p>
+
         <nav>
-            <a href="/inicio">Panel principal</a>
-            <a href="/reservas" class="active">Reservas</a>
-            <a href="/huespedes">Huéspedes</a>
-            <a href="/habitaciones">Habitaciones</a>
-            <a href="/empleados" th:if="${#strings.equalsIgnoreCase(session.rolUsuario, 'ADMIN') or #strings.equalsIgnoreCase(session.rolUsuario, 'ADMINISTRADOR')}">Empleados</a>
-            <a href="/reportes" th:if="${#strings.equalsIgnoreCase(session.rolUsuario, 'ADMIN') or #strings.equalsIgnoreCase(session.rolUsuario, 'ADMINISTRADOR')}">Reportes</a>
-            <a href="/soporte">Soporte</a>
+            <a th:href="@{/inicio}">Panel principal</a>
+            <a th:href="@{/reservas}" class="active" aria-current="page">Reservas</a>
+            <a th:href="@{/reservas/calendario}">Calendario</a>
+            <a th:href="@{/huespedes}">Huéspedes</a>
+            <a th:href="@{/habitaciones}">Habitaciones</a>
+            <a th:href="@{/empleados}" th:if="${esAdmin}">Empleados</a>
+            <a th:href="@{/reportes}" th:if="${esAdmin}">Reportes</a>
+            <a th:href="@{/estadisticas}" th:if="${esAdmin}">Estadísticas</a>
+            <a th:href="@{/estadisticas/reporte}" th:if="${esAdmin}">Reporte PDF</a>
+            <a th:href="@{/soporte}">Soporte</a>
         </nav>
     </div>
-    <a href="/logout" class="logout">Cerrar sesión</a>
+
+    <a th:href="@{/logout}" class="logout">Cerrar sesión</a>
 </aside>
 
 <main class="content">
     <header>
         <div>
             <h1>Gestión de Reservas</h1>
-            <p>Registre nuevas reservaciones, modifique estados o cancele estadías.</p>
+            <p>Consulte disponibilidad y gestione las reservaciones del hotel.</p>
         </div>
-        <div class="user" th:text="${session.usuarioLogueado != null ? session.usuarioLogueado.nombre + ' (' + session.rolUsuario + ')' : 'Usuario'}">Administrador</div>
+
+        <div class="user"
+             th:text="${session.usuarioLogueado != null
+                       ? session.usuarioLogueado.nombre + ' (' + session.rolUsuario + ')'
+                       : 'Usuario'}">
+            Usuario
+        </div>
     </header>
 
     <section class="form-card">
-        <h3 style="margin-bottom: 14px; color: #0b192c;">Nueva Reservación</h3>
+        <h3>Disponibilidad por fechas</h3>
+
+        <form th:action="@{/reservas}" method="get">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="buscarEntrada">Fecha de entrada</label>
+                    <input id="buscarEntrada" type="date" name="entrada"
+                           th:value="${entrada}" max="2099-12-31" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="buscarSalida">Fecha de salida</label>
+                    <input id="buscarSalida" type="date" name="salida"
+                           th:value="${salida}" max="2099-12-31" required>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-gold">Buscar habitaciones</button>
+        </form>
+
+        <p th:if="${errorDisponibilidad != null}"
+           th:text="${errorDisponibilidad}" role="alert"></p>
+
+        <div th:if="${habitacionesDisponibles != null}">
+            <p th:if="${#lists.isEmpty(habitacionesDisponibles)}">
+                No hay habitaciones disponibles para esas fechas.
+            </p>
+
+            <ul th:unless="${#lists.isEmpty(habitacionesDisponibles)}">
+                <li th:each="hab : ${habitacionesDisponibles}"
+                    th:text="${hab.codigo + ' — ' + hab.tipoHabitacion.nombre
+                               + ' (₡' + hab.tipoHabitacion.tarifaBase + '/noche)'}">
+                </li>
+            </ul>
+        </div>
+    </section>
+
+    <section class="form-card">
+        <h3>Nueva Reservación</h3>
+
+        <p th:if="${errorReserva != null}" role="alert">
+            <strong th:text="${errorReserva}"></strong>
+        </p>
 
         <form th:action="@{/reservas/guardar}" th:object="${reserva}" method="post">
             <div class="form-grid">
                 <div class="form-group">
-                    <label>Identificación del Huésped</label>
-                    <input type="text" name="identificacionHuesped" placeholder="Ej. 1-2345-6789" required />
+                    <label for="identificacionHuesped">Identificación del huésped</label>
+                    <input id="identificacionHuesped" name="identificacionHuesped"
+                           type="text" th:value="${identificacionHuesped}"
+                           placeholder="Ej. 1-2345-6789" required>
                 </div>
 
                 <div class="form-group">
-                    <label>Nombre del Huésped</label>
-                    <input type="text" name="nombreHuesped" placeholder="Escriba el nombre completo" required />
+                    <label for="nombreHuesped">Nombre del huésped</label>
+                    <input id="nombreHuesped" name="nombreHuesped"
+                           type="text" th:value="${nombreHuesped}"
+                           placeholder="Nombre completo" required>
                 </div>
 
                 <div class="form-group">
-                    <label>Teléfono (Opcional)</label>
-                    <input type="text" name="telefonoHuesped" placeholder="Ej. 8888-8888" />
+                    <label for="telefonoHuesped">Teléfono (opcional)</label>
+                    <input id="telefonoHuesped" name="telefonoHuesped"
+                           type="tel" th:value="${telefonoHuesped}"
+                           placeholder="Ej. 8888-8888">
                 </div>
 
                 <div class="form-group">
-                    <label>Correo (Opcional)</label>
-                    <input type="email" name="correoHuesped" placeholder="Ej. cliente@correo.com" />
+                    <label for="correoHuesped">Correo (opcional)</label>
+                    <input id="correoHuesped" name="correoHuesped"
+                           type="email" th:value="${correoHuesped}"
+                           placeholder="Ej. cliente@correo.com">
                 </div>
 
                 <div class="form-group">
-                    <label>Habitación</label>
-                    <select th:field="*{habitacion.idHabitacion}" required>
-                        <option value="">-- Seleccione habitación --</option>
-                        <option th:each="hab : ${habitaciones}" th:value="${hab.idHabitacion}"
-                                th:text="${hab.codigo + ' - ' + hab.tipoHabitacion.nombre + ' (₡' + hab.tipoHabitacion.tarifaBase + '/noche)'}"></option>
+                    <label for="habitacionSeleccionada">Habitación</label>
+                    <select id="habitacionSeleccionada"
+                            th:field="*{habitacion.idHabitacion}" required>
+                        <option value="">Seleccione una habitación</option>
+                        <option th:each="hab : ${habitaciones}"
+                                th:value="${hab.idHabitacion}"
+                                th:text="${hab.codigo + ' — ' + hab.tipoHabitacion.nombre
+                                           + ' (₡' + hab.tipoHabitacion.tarifaBase + '/noche)'}">
+                        </option>
                     </select>
                 </div>
 
                 <div class="form-group">
-                    <label>Estado</label>
-                    <select th:field="*{estadoReserva.idEstado}" required>
-                        <option th:each="est : ${estados}" th:value="${est.idEstado}" th:text="${est.nombre}"></option>
+                    <label for="estadoSeleccionado">Estado</label>
+                    <select id="estadoSeleccionado"
+                            th:field="*{estadoReserva.idEstado}" required>
+                        <option value="">Seleccione un estado</option>
+                        <option th:each="est : ${estados}"
+                                th:value="${est.idEstado}"
+                                th:text="${est.nombre}">
+                        </option>
                     </select>
                 </div>
 
                 <div class="form-group">
-                    <label>Fecha de Entrada</label>
-                    <input type="date" th:field="*{fechaEntrada}" max="2099-12-31" required />
+                    <label for="fechaEntrada">Fecha de entrada</label>
+                    <input type="date" th:field="*{fechaEntrada}"
+                           max="2099-12-31" required>
                 </div>
 
                 <div class="form-group">
-                    <label>Fecha de Salida</label>
-                    <input type="date" th:field="*{fechaSalida}" max="2099-12-31" required />
+                    <label for="fechaSalida">Fecha de salida</label>
+                    <input type="date" th:field="*{fechaSalida}"
+                           max="2099-12-31" required>
                 </div>
-            </div>
 
-            <div class="form-group" style="margin-bottom: 16px;">
-                <label>Observaciones</label>
-                <input type="text" th:field="*{observaciones}" placeholder="Notas adicionales"
-                       style="padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px;" />
+                <div class="form-group">
+                    <label for="observaciones">Observaciones</label>
+                    <input type="text" th:field="*{observaciones}"
+                           placeholder="Notas adicionales">
+                </div>
             </div>
 
             <button type="submit" class="btn-gold">Registrar Reserva</button>
@@ -113,8 +174,11 @@
     <section class="activity-panel">
         <div class="panel-header">
             <h3>Reservas Registradas</h3>
-            <input type="text" id="buscadorReservas" class="search-input" placeholder="Buscar por cliente, código o estado..." onkeyup="filtrarTabla('buscadorReservas', 'tablaReservas')">
+            <input type="search" id="buscadorReservas" class="search-input"
+                   aria-label="Buscar reservaciones"
+                   placeholder="Buscar por huésped, código o estado">
         </div>
+
         <table id="tablaReservas">
             <thead>
             <tr>
@@ -123,30 +187,53 @@
                 <th>Habitación</th>
                 <th>Entrada</th>
                 <th>Salida</th>
-                <th>Total Est.</th>
+                <th>Total est.</th>
                 <th>Estado</th>
                 <th>Acciones</th>
             </tr>
             </thead>
+
             <tbody>
             <tr th:each="r : ${reservas}"
-                th:with="noches=${T(java.time.temporal.ChronoUnit).DAYS.between(r.fechaEntrada, r.fechaSalida)}">
-                <td th:text="${r.idReserva}">1</td>
+                th:with="noches=${T(java.time.temporal.ChronoUnit).DAYS.between(r.fechaEntrada, r.fechaSalida)},
+                         estado=${r.estadoReserva.nombre}">
+                <td th:text="${r.idReserva}"></td>
+
                 <td>
-                    <strong th:text="${r.huesped.nombre}">Maria Gonzalez</strong><br>
-                    <small style="color: #64748b;" th:text="${r.huesped.identificacion}">1-1111-1111</small>
+                    <strong th:text="${r.huesped.nombre}"></strong><br>
+                    <small th:text="${r.huesped.identificacion}"></small>
                 </td>
-                <td th:text="${r.habitacion.codigo + ' (' + r.habitacion.tipoHabitacion.nombre + ')'}">H-101</td>
-                <td th:text="${r.fechaEntrada}">2026-12-02</td>
-                <td th:text="${r.fechaSalida}">2026-12-05</td>
-                <td class="price-tag" th:text="${'₡' + (r.habitacion.tipoHabitacion.tarifaBase * (noches > 0 ? noches : 1)) + ' (' + (noches > 0 ? noches : 1) + ' n.)'}">₡105000.00</td>
-                <td>
-                    <span th:class="${r.estadoReserva.nombre == 'CONFIRMADA'} ? 'status active-status' : (${r.estadoReserva.nombre == 'CANCELADA'} ? 'status cancel-status' : 'status pending-status')"
-                          th:text="${r.estadoReserva.nombre}">CONFIRMADA</span>
+
+                <td th:text="${r.habitacion.codigo + ' (' + r.habitacion.tipoHabitacion.nombre + ')'}"></td>
+                <td th:text="${r.fechaEntrada}"></td>
+                <td th:text="${r.fechaSalida}"></td>
+
+                <td class="price-tag"
+                    th:text="${'₡' + (r.habitacion.tipoHabitacion.tarifaBase * noches) + ' (' + noches + ' n.)'}">
                 </td>
+
                 <td>
-                    <a th:href="@{/reservas/editar/{id}(id=${r.idReserva})}" class="btn-edit">Editar</a>
-                    <a th:href="@{/reservas/eliminar/{id}(id=${r.idReserva})}" class="btn-del">Eliminar</a>
+                    <span class="status"
+                          th:classappend="${#strings.equalsIgnoreCase(estado, 'CONFIRMADA')
+                                           ? 'active-status'
+                                           : (#strings.equalsIgnoreCase(estado, 'CANCELADA')
+                                              ? 'cancel-status' : 'pending-status')}"
+                          th:text="${estado}">
+                    </span>
+                </td>
+
+                <td>
+                    <a th:href="@{/reservas/detalle/{id}(id=${r.idReserva})}"
+                       class="btn-edit">Ver detalle</a>
+
+                    <a th:href="@{/huespedes/{id}/historial(id=${r.huesped.idHuesped})}"
+                       class="btn-edit">Historial del huésped</a>
+
+                    <a th:href="@{/reservas/editar/{id}(id=${r.idReserva})}"
+                       class="btn-edit">Editar</a>
+
+                    <a th:href="@{/reservas/eliminar/{id}(id=${r.idReserva})}"
+                       class="btn-del">Eliminar</a>
                 </td>
             </tr>
             </tbody>
@@ -157,16 +244,18 @@
 </main>
 
 <script>
-    function filtrarTabla(inputId, tablaId) {
-        const filtro = document.getElementById(inputId).value.toLowerCase();
-        const filas = document.getElementById(tablaId).getElementsByTagName('tbody')[0].getElementsByTagName('tr');
-        for (let i = 0; i < filas.length; i++) {
-            const textoFila = filas[i].textContent.toLowerCase();
-            filas[i].style.display = textoFila.includes(filtro) ? '' : 'none';
-        }
-    }
-</script>
+    const buscador = document.getElementById('buscadorReservas');
+    const filas = document.querySelectorAll('#tablaReservas tbody tr');
 
+    buscador.addEventListener('input', () => {
+        const filtro = buscador.value.trim().toLowerCase();
+
+        filas.forEach(fila => {
+            fila.hidden = !fila.textContent.toLowerCase().includes(filtro);
+        });
+    });
+</script>
 <script th:src="@{/css/js/confirmacion.js}"></script>
+
 </body>
 </html>

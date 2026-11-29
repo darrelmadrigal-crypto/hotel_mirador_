@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Calendario de reservas | Hotel Mirador</title>
+    <link rel="stylesheet" th:href="@{/css/vistas-hotel.css}">
+</head>
+<body>
+<main class="ficha">
+    <a class="boton" th:href="@{/reservas}">Volver a Reservas</a>
+    <h1>Calendario de reservas</h1>
+
+    <form class="filtros" th:action="@{/reservas/calendario}" method="get">
+        <label>Mes <input type="month" name="mes" th:value="${mes}" required></label>
+        <button class="boton" type="submit">Ver mes</button>
+    </form>
+
+    <div class="tabla">
+        <div class="calendario" aria-label="Reservas por día">
+            <strong>Lun</strong><strong>Mar</strong><strong>Mié</strong>
+            <strong>Jue</strong><strong>Vie</strong><strong>Sáb</strong><strong>Dom</strong>
+
+            <div class="dia" th:each="dia : ${dias}" th:classappend="${dia.delMes() ? '' : 'fuera'}">
+                <th:block th:if="${dia.delMes()}">
+                    <strong th:text="${dia.numero()}"></strong>
+                    <a th:each="r : ${dia.reservas()}"
+                       th:href="@{/reservas/detalle/{id}(id=${r.idReserva})}"
+                       th:text="${r.habitacion.codigo + ' · ' + r.estadoReserva.nombre}">
+                    </a>
+                </th:block>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

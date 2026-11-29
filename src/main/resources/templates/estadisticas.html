@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Estadísticas | Hotel Mirador</title>
+    <link rel="stylesheet" th:href="@{/css/vistas-hotel.css}">
+</head>
+<body>
+<main class="ficha">
+    <a class="boton" th:href="@{/reservas}">Volver a Reservas</a>
+    <h1>Estadísticas del hotel</h1>
+
+    <form class="filtros" th:action="@{/estadisticas}" method="get">
+        <label>Entrada desde <input type="date" name="desde" th:value="${desde}"></label>
+        <label>Entrada hasta <input type="date" name="hasta" th:value="${hasta}"></label>
+        <button class="boton" type="submit">Aplicar filtro</button>
+        <a th:href="@{/estadisticas}">Limpiar filtro</a>
+    </form>
+
+    <p th:if="${rangoInvalido}" role="alert">La fecha final debe ser igual o posterior a la inicial.</p>
+
+    <div th:unless="${rangoInvalido}">
+        <dl class="datos">
+            <div><dt>Total de reservaciones</dt><dd th:text="${#lists.size(reservas)}"></dd></div>
+            <div><dt>Ingresos estimados de reservas confirmadas</dt><dd th:text="${'₡' + ingresos}"></dd></div>
+        </dl>
+
+        <h2>Reservaciones por estado</h2>
+        <div class="barra" th:each="estado : ${porEstado}">
+            <span th:text="${estado.key}"></span>
+            <meter min="0" th:max="${#lists.isEmpty(reservas) ? 1 : #lists.size(reservas)}"
+                   th:value="${estado.value}" th:aria-label="${estado.key}"></meter>
+            <strong th:text="${estado.value}"></strong>
+        </div>
+
+        <h2>Habitaciones más reservadas</h2>
+        <p th:if="${#lists.isEmpty(porHabitacion)}">No hay reservas pendientes o confirmadas en este período.</p>
+        <ul th:unless="${#lists.isEmpty(porHabitacion)}">
+            <li th:each="h : ${porHabitacion}" th:text="${h.key + ' — ' + h.value}"></li>
+        </ul>
+
+        <a class="boton" th:href="@{/estadisticas/reporte(desde=${desde},hasta=${hasta})}">
+            Ver reporte PDF
+        </a>
+    </div>
+</main>
+</body>
+</html>

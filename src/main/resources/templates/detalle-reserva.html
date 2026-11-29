@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Detalle de reservación | Hotel Mirador</title>
+    <link rel="stylesheet" th:href="@{/css/vistas-hotel.css}">
+</head>
+<body>
+<main class="ficha">
+    <a class="boton" th:href="@{/reservas}">Volver a Reservas</a>
+    <h1 th:text="${'Reservación n.º ' + reserva.idReserva}">Reservación</h1>
+
+    <dl class="datos">
+        <div><dt>Huésped</dt><dd th:text="${reserva.huesped.nombre}"></dd></div>
+        <div><dt>Habitación</dt><dd th:text="${reserva.habitacion.codigo}"></dd></div>
+        <div><dt>Tipo</dt><dd th:text="${reserva.habitacion.tipoHabitacion.nombre}"></dd></div>
+        <div><dt>Entrada</dt><dd th:text="${reserva.fechaEntrada}"></dd></div>
+        <div><dt>Salida</dt><dd th:text="${reserva.fechaSalida}"></dd></div>
+        <div><dt>Noches</dt><dd th:text="${noches}"></dd></div>
+        <div><dt>Estado</dt><dd th:text="${reserva.estadoReserva.nombre}"></dd></div>
+        <div><dt>Total estimado</dt><dd th:text="${'₡' + totalEstimado}"></dd></div>
+        <div>
+            <dt>Observaciones</dt>
+            <dd th:text="${#strings.isEmpty(reserva.observaciones) ? 'Sin observaciones' : reserva.observaciones}"></dd>
+        </div>
+    </dl>
+
+    <a th:href="@{/huespedes/{id}/historial(id=${reserva.huesped.idHuesped})}">
+        Ver historial del huésped
+    </a>
+</main>
+</body>
+</html>

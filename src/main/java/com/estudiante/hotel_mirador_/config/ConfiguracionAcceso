@@ -1,0 +1,63 @@
+package com.estudiante.hotel_mirador_.config;
+
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.web.servlet.HandlerInterceptor;
+import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+
+@Configuration
+public class ConfiguracionAcceso implements WebMvcConfigurer {
+
+    @Override
+    public void addInterceptors(InterceptorRegistry registry) {
+        registry.addInterceptor(new HandlerInterceptor() {
+            @Override
+            public boolean preHandle(HttpServletRequest request,
+                                     HttpServletResponse response,
+                                     Object handler) throws Exception {
+                HttpSession session = request.getSession(false);
+
+                if (session == null || session.getAttribute("usuarioLogueado") == null) {
+                    response.sendRedirect(request.getContextPath() + "/login");
+                    return false;
+                }
+
+                return true;
+            }
+        }).addPathPatterns("/**")
+          .excludePathPatterns(
+                  "/", "/login", "/error",
+                  "/css/**", "/js/**", "/images/**", "/favicon.ico"
+          )
+          .order(0);
+
+        registry.addInterceptor(new HandlerInterceptor() {
+            @Override
+            public boolean preHandle(HttpServletRequest request,
+                                     HttpServletResponse response,
+                                     Object handler) throws Exception {
+                HttpSession session = request.getSession(false);
+                Object rol = session == null ? null : session.getAttribute("rolUsuario");
+                String nombreRol = rol == null ? "" : rol.toString().trim();
+
+                if ("ADMIN".equalsIgnoreCase(nombreRol)
+                        || "ADMINISTRADOR".equalsIgnoreCase(nombreRol)) {
+                    return true;
+                }
+
+                response.sendRedirect(request.getContextPath() + "/inicio?error=sin_permiso");
+                return false;
+            }
+        }).addPathPatterns(     "/reportes", "/reportes/**",
+                                   "/empleados", "/empleados/**",
+                                   "/habitaciones/guardar",
+                                   "/habitaciones/editar/**",
+                                   "/habitaciones/eliminar/**",
+                                   "/prueba-db"
+          )
+          .order(1);
+    }
+}
